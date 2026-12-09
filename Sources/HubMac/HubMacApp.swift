@@ -9,11 +9,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct HubMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = HubModel()
+    @StateObject private var logs = LogStore()
 
     var body: some Scene {
         WindowGroup("Hub") {
             ContentView()
                 .environmentObject(model)
+                .environmentObject(logs)
         }
         .windowResizability(.contentSize)
         .commands {
@@ -24,7 +26,24 @@ struct HubMacApp: App {
             CommandGroup(after: .newItem) {
                 Button("Refresh Devices") { Task { await model.refreshDevices() } }
                     .keyboardShortcut("r")
+                ShowLogsCommand()
             }
         }
+
+        Window("Logs", id: "logs") {
+            LogsView()
+                .environmentObject(model)
+                .environmentObject(logs)
+        }
+        .defaultSize(width: 1240, height: 760)
+    }
+}
+
+private struct ShowLogsCommand: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Show Logs") { openWindow(id: "logs") }
+            .keyboardShortcut("l")
     }
 }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var model: HubModel
+    @Environment(\.openWindow) private var openWindow
     @State private var tab: Tab = .qr
 
     enum Tab: String, CaseIterable, Identifiable {
@@ -13,11 +14,19 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("Mode", selection: $tab) {
-                ForEach(Tab.allCases) { Text($0.rawValue).tag($0) }
+            HStack(spacing: 10) {
+                Picker("Mode", selection: $tab) {
+                    ForEach(Tab.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                Button {
+                    openWindow(id: "logs")
+                } label: {
+                    Label("Logs", systemImage: "list.bullet.rectangle.portrait")
+                }
+                .help("Errors, warnings, crashes and routes (⌘L)")
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
             .padding(14)
 
             Divider()
@@ -36,7 +45,7 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(width: 460, height: 640)
+        .frame(width: 520, height: 640)
         .onChange(of: model.phase) { phase in
             if case .connected = phase { tab = .devices }
         }
@@ -293,6 +302,8 @@ struct DevicesView: View {
 
 struct DeviceRow: View {
     @EnvironmentObject private var model: HubModel
+    @EnvironmentObject private var logs: LogStore
+    @Environment(\.openWindow) private var openWindow
     let device: Device
 
     var body: some View {
@@ -309,6 +320,16 @@ struct DeviceRow: View {
                     .truncationMode(.middle)
             }
             Spacer()
+            if device.isOnline {
+                Button {
+                    logs.requestedSerial = device.serial
+                    openWindow(id: "logs")
+                } label: {
+                    Image(systemName: "list.bullet.rectangle.portrait")
+                }
+                .buttonStyle(.borderless)
+                .help("Open logs for this device")
+            }
             Button {
                 model.copyToClipboard("flutter run -d \(device.serial)")
             } label: {

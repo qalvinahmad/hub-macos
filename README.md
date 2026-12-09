@@ -27,6 +27,30 @@ It also supports:
 - **Pairing code mode**: for phones that can't scan, pick the phone from the list and type the 6-digit code.
 - **Devices tab**: see connected devices, reconnect to phones you've already paired, disconnect, and copy `flutter run -d <serial>` in one click.
 
+## Logs: errors, warnings, crashes and routes
+
+Click **Logs** (⌘L) to open a live log viewer for any connected device (built on `adb logcat`):
+
+- **Grouped by route.** The sidebar lists every screen the app visited, with counts of info, warnings, errors and crashes. A trail like `Home → Preview ⚠︎ → Profile 🔥` shows where problems happened.
+- **Smart grouping.** Flutter exception boxes, Dart `Unhandled Exception`s, Java/Kotlin `FATAL EXCEPTION`s and native crashes are collapsed into one entry each, with the full stack trace on the right. Flutter `RenderFlex overflowed` messages are shown as **Layout overflow** warnings.
+- **Filters.** Filter by app (or pick the app that's on screen with the scope button), by level, or by search text. You can also pause, clear and copy.
+
+**Route tracking.** Routes are detected automatically from `go_router` (`debugLogDiagnostics: true`) and from native Android activities. For `Navigator` routes and bottom-navigation tabs, add a tiny observer to your Flutter app. The code is in the Logs sidebar under **Track Flutter routes**:
+
+```dart
+void hubRoute(String name) => debugPrint('[hub:route] $name');
+
+class HubRouteObserver extends NavigatorObserver {
+  void _log(Route<dynamic>? r) { final n = r?.settings.name; if (n != null) hubRoute(n); }
+  @override void didPush(Route route, Route? previousRoute) => _log(route);
+  @override void didPop(Route route, Route? previousRoute) => _log(previousRoute);
+  @override void didReplace({Route? newRoute, Route? oldRoute}) => _log(newRoute);
+}
+
+// MaterialApp(navigatorObservers: [HubRouteObserver()])
+// NavigationBar(onDestinationSelected: (i) { hubRoute(['/home', '/preview', '/profile'][i]); ... })
+```
+
 ## Requirements
 
 - macOS 13 Ventura or newer (Apple silicon or Intel)
