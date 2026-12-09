@@ -1,0 +1,78 @@
+<p align="center">
+  <img src="Resources/AppIcon.png" width="128" alt="Hub icon">
+</p>
+
+<h1 align="center">Hub for macOS</h1>
+
+<p align="center">
+  Pair an Android phone with your Mac over Wi-Fi by scanning a QR code: no cable, no copying ports.
+</p>
+
+<p align="center">
+  <a href="https://github.com/qalvinahmad/hub-macos/releases/latest"><b>⬇︎ Download the latest .dmg</b></a>
+</p>
+
+---
+
+## What it does
+
+Android 11+ has **Wireless debugging**, but pairing from the command line means reading an IP, a port and a code off the phone and typing `adb pair …`. Hub does all of that for you:
+
+1. Hub shows a QR code.
+2. On the phone, open **Developer options → Wireless debugging → Pair device with QR code** and scan it.
+3. Hub finds the phone on your network, runs `adb pair` and then `adb connect`. When it's done the phone shows up in `adb devices`, `flutter devices`, Android Studio, and so on.
+
+It also supports:
+
+- **Pairing code mode**: for phones that can't scan, pick the phone from the list and type the 6-digit code.
+- **Devices tab**: see connected devices, reconnect to phones you've already paired, disconnect, and copy `flutter run -d <serial>` in one click.
+
+## Requirements
+
+- macOS 13 Ventura or newer (Apple silicon or Intel)
+- `adb` from Android platform-tools. Hub finds it automatically if it was installed by Android Studio or Homebrew:
+  ```sh
+  brew install --cask android-platform-tools
+  ```
+  You can also pick a custom `adb` binary from inside the app.
+- The phone and the Mac on the **same Wi-Fi network**.
+
+## Install
+
+1. Download `Hub-x.y.z.dmg` from [Releases](https://github.com/qalvinahmad/hub-macos/releases/latest).
+2. Open it and drag **Hub** into **Applications**.
+3. The first time you open it, macOS may say the app "can't be verified" because it isn't notarized yet. To open it anyway:
+   - **macOS 15+:** try to open Hub once, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
+   - **macOS 13–14:** right-click Hub → **Open** → **Open**.
+   - Or run this in Terminal:
+     ```sh
+     xattr -dr com.apple.quarantine /Applications/Hub.app
+     ```
+4. When macOS asks whether Hub may find devices on your local network, click **Allow**. Without it Hub can't see the phone.
+
+## Build from source
+
+```sh
+git clone https://github.com/qalvinahmad/hub-macos
+cd hub-macos
+swift run                         # run in development
+./scripts/build-dmg.sh 0.1.0      # build/Hub-0.1.0.dmg (universal)
+```
+
+Releases are built by GitHub Actions: pushing a tag like `v0.1.0` builds the DMG on a macOS runner and attaches it to a GitHub Release.
+
+## How it works
+
+The QR code contains `WIFI:T:ADB;S:<service-name>;P:<password>;;`. When the phone scans it, the phone advertises a `_adb-tls-pairing._tcp` service with that name over mDNS. Hub watches for it, using both Bonjour and `adb mdns services`. As soon as the service appears, Hub runs `adb pair <ip>:<port> <password>`. Then it looks for the phone's `_adb-tls-connect._tcp` service and runs `adb connect`.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| Nothing happens after scanning | Check that the Mac and the phone are on the same Wi-Fi, that local network access is allowed for Hub (System Settings → Privacy & Security → Local Network), and that the network doesn't block device-to-device traffic (guest or public Wi-Fi often does). |
+| "adb wasn't found" | Install platform-tools (see above) or click **Choose adb…**. |
+| Paired but not connected | Keep the Wireless debugging screen open and use **Connect** in the Devices tab with the IP:port shown on the phone. |
+
+## Related
+
+- [hub](https://github.com/qalvinahmad/hub): run Flutter apps on your phone by scanning a QR code.
