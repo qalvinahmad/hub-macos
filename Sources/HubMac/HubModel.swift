@@ -125,10 +125,23 @@ final class HubModel: ObservableObject {
         let before = Set(devices.map(\.serial))
 
         do {
-            let result = try await adb.run(["pair", address, code], timeout: 30)
-            appendLog(result.output)
-            guard result.output.contains("Successfully paired") else {
-                phase = .failed(result.output.isEmpty ? "Pairing failed." : result.output)
+            var restarted = false
+            while true {
+                let result = try await adb.run(["pair", address, code], timeout: 30)
+                appendLog(result.output)
+                if result.output.contains("Successfully paired") { break }
+
+                // A server started by another app (Terminal, Android Studio…) may lack macOS
+                // Local Network permission → "No route to host" / "protocol fault".
+                // Restart it from Hub so it runs under Hub's permission, then retry once.
+                if !restarted && Self.looksNetworkBlocked(result.output) {
+                    restarted = true
+                    appendLog("adb couldn't reach the phone; restarting the adb server from Hub and retrying…")
+                    await restartServer()
+                    phase = .pairing(address)
+                    continue
+                }
+                phase = .failed(Self.friendlyPairError(result.output))
                 return
             }
         } catch {
@@ -163,6 +176,33 @@ final class HubModel: ObservableObject {
             try? await Task.sleep(nanoseconds: 1_000_000_000)
         }
         phase = .failed("Paired, but the phone didn't show up for connecting. Keep Wireless debugging open on the same Wi-Fi, then use Connect in the Devices tab.")
+    }
+
+    func restartServer() async {
+        guard let adb else { return }
+        appendLog("$ adb kill-server")
+        _ = try? await adb.run(["kill-server"], timeout: 10)
+        appendLog("$ adb start-server")
+        if let r = try? await adb.run(["start-server"], timeout: 20) { appendLog(r.output) }
+        // Give the server's mDNS a moment to discover services again.
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        await refreshDevices()
+    }
+
+    static func looksNetworkBlocked(_ output: String) -> Bool {
+        let o = output.lowercased()
+        return o.contains("protocol fault") || o.contains("no route to host")
+            || o.contains("failed to connect") || o.contains("unable to start pairing")
+    }
+
+    static func friendlyPairError(_ output: String) -> String {
+        if looksNetworkBlocked(output) {
+            return "Your Mac couldn't reach the phone (no route to host). Make sure both are on the same Wi-Fi, and that Hub is allowed in System Settings → Privacy & Security → Local Network. Then try a new QR code."
+        }
+        if output.lowercased().contains("wrong password") || output.lowercased().contains("incorrect") {
+            return "Wrong pairing code. Check the 6-digit code on the phone and try again."
+        }
+        return output.isEmpty ? "Pairing failed." : output
     }
 
     // MARK: Devices

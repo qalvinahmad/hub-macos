@@ -70,6 +70,7 @@ The QR code contains `WIFI:T:ADB;S:<service-name>;P:<password>;;`. When the phon
 | Problem | Fix |
 | --- | --- |
 | Nothing happens after scanning | Check that the Mac and the phone are on the same Wi-Fi, that local network access is allowed for Hub (System Settings → Privacy & Security → Local Network), and that the network doesn't block device-to-device traffic (guest or public Wi-Fi often does). |
+| `protocol fault (couldn't read status message)` / `No route to host` | The running adb server was started by an app without Local Network permission. Hub now restarts the server and retries automatically. You can also click **Restart adb server** in the Devices tab. |
 | "adb wasn't found" | Install platform-tools (see above) or click **Choose adb…**. |
 | Paired but not connected | Keep the Wireless debugging screen open and use **Connect** in the Devices tab with the IP:port shown on the phone. |
 

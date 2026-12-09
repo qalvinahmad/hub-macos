@@ -226,6 +226,11 @@ struct DevicesView: View {
             HStack {
                 Text("Connected devices").font(.title3.weight(.semibold))
                 Spacer()
+                Button("Restart adb server") {
+                    Task { await model.restartServer() }
+                }
+                .disabled(model.adb == nil)
+                .help("Restarts adb under Hub so it can use the local network")
                 Button {
                     Task { await model.refreshDevices() }
                 } label: {
