@@ -59,7 +59,7 @@ swift run                         # run in development
 ./scripts/build-dmg.sh 0.1.0      # build/Hub-0.1.0.dmg (universal)
 ```
 
-Releases are built by GitHub Actions: pushing a tag like `v0.1.0` builds the DMG on a macOS runner and attaches it to a GitHub Release.
+Releases are built by GitHub Actions on a macOS runner. Every push to `main` publishes the DMG to the release for the version in `VERSION`. To ship a new version, bump that file.
 
 ## How it works
 
