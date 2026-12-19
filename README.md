@@ -12,6 +12,10 @@
   <a href="https://github.com/qalvinahmad/hub-macos/releases/latest"><b>⬇︎ Download the latest .dmg</b></a>
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/qalvinahmad/hub-macos/main/.github/showcase/hub-macos-promo.gif" width="720" alt="Hub for macOS: QR pairing, pairing code, devices and logs">
+</p>
+
 ---
 
 ## What it does
@@ -50,6 +54,14 @@ class HubRouteObserver extends NavigatorObserver {
 // MaterialApp(navigatorObservers: [HubRouteObserver()])
 // NavigationBar(onDestinationSelected: (i) { hubRoute(['/home', '/preview', '/profile'][i]); ... })
 ```
+
+## Screenshots
+
+> These images are UI illustrations recreated from the app's SwiftUI layout (same text, controls and states), not captures from a running Mac.
+
+<p align="center"><img src="https://raw.githubusercontent.com/qalvinahmad/hub-macos/main/.github/showcase/screenshots/logs-light.png" width="860" alt="Logs window"></p>
+
+<table align="center"><tr><td><img src="https://raw.githubusercontent.com/qalvinahmad/hub-macos/main/.github/showcase/screenshots/qr-light.png" width="260" alt="QR pairing"><br><sub>QR pairing</sub></td><td><img src="https://raw.githubusercontent.com/qalvinahmad/hub-macos/main/.github/showcase/screenshots/busy-dark.png" width="260" alt="Paired, connecting (dark)"><br><sub>Paired, connecting (dark)</sub></td><td><img src="https://raw.githubusercontent.com/qalvinahmad/hub-macos/main/.github/showcase/screenshots/code-light.png" width="260" alt="Pairing code mode"><br><sub>Pairing code mode</sub></td></tr><tr><td><img src="https://raw.githubusercontent.com/qalvinahmad/hub-macos/main/.github/showcase/screenshots/dev-light.png" width="260" alt="Devices tab"><br><sub>Devices tab</sub></td><td><img src="https://raw.githubusercontent.com/qalvinahmad/hub-macos/main/.github/showcase/screenshots/missing-light.png" width="260" alt="adb not found"><br><sub>adb not found</sub></td><td><img src="https://raw.githubusercontent.com/qalvinahmad/hub-macos/main/.github/showcase/screenshots/code-dark.png" width="260" alt="Pairing code (dark)"><br><sub>Pairing code (dark)</sub></td></tr></table>
 
 ## Requirements
 
