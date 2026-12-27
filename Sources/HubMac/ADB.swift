@@ -60,7 +60,9 @@ struct ADB: Sendable {
     /// Runs a process and captures stdout+stderr.
     /// Output goes to a temp file rather than a pipe: `adb` may fork its server daemon,
     /// which inherits the handle and would keep a pipe open forever.
-    static func exec(_ url: URL, _ args: [String], timeout: TimeInterval) async throws -> ProcessResult {
+    static func exec(
+        _ url: URL, _ args: [String], timeout: TimeInterval, environment: [String: String]? = nil
+    ) async throws -> ProcessResult {
         let fm = FileManager.default
         let outURL = fm.temporaryDirectory.appendingPathComponent("hubmac-\(UUID().uuidString).log")
         fm.createFile(atPath: outURL.path, contents: nil)
@@ -69,6 +71,7 @@ struct ADB: Sendable {
         let process = Process()
         process.executableURL = url
         process.arguments = args
+        if let environment { process.environment = environment }
         process.standardOutput = handle
         process.standardError = handle
         process.standardInput = FileHandle.nullDevice

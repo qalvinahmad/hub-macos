@@ -10,11 +10,13 @@ struct HubMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = HubModel()
     @StateObject private var logs = LogStore()
+    @StateObject private var agents = AgentModel()
 
     var body: some Scene {
         WindowGroup("Hub") {
             ContentView()
                 .environmentObject(model)
+                .environmentObject(agents)
                 .environmentObject(logs)
         }
         .windowResizability(.contentSize)

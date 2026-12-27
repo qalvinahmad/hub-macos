@@ -13,9 +13,14 @@ OUT="$ROOT/build"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
-echo "==> Compiling (arm64 + x86_64)"
-swift build -c release --arch arm64 --arch x86_64 --package-path "$ROOT"
-BIN_DIR="$(swift build -c release --arch arm64 --arch x86_64 --package-path "$ROOT" --show-bin-path)"
+# Both architectures need the full Xcode. With only the Command Line Tools: ARCHS="" ./scripts/build-dmg.sh
+ARCHS="${ARCHS-arm64 x86_64}"
+FLAGS=(-c release --package-path "$ROOT")
+for arch in $ARCHS; do FLAGS+=(--arch "$arch"); done
+
+echo "==> Compiling (${ARCHS:-this Mac only})"
+swift build "${FLAGS[@]}"
+BIN_DIR="$(swift build "${FLAGS[@]}" --show-bin-path)"
 
 echo "==> Assembling $APP_NAME.app"
 APP="$OUT/$APP_NAME.app"

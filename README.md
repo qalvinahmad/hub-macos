@@ -31,6 +31,24 @@ It also supports:
 - **Pairing code mode**: for phones that can't scan, pick the phone from the list and type the 6-digit code.
 - **Devices tab**: see connected devices, reconnect to phones you've already paired, disconnect, and copy `flutter run -d <serial>` in one click.
 
+- **Allow the phone app**: click the phone icon next to a device, and [hub for Android](https://github.com/qalvinahmad/hub-android) can turn on Wireless debugging by itself when you scan. While Hub is open, that app also shows its scanner by itself.
+
+## Mirror and agents
+
+The **Agents** tab shows your phones' screens on the Mac and lets an agent such as Claude Code use them. It works through the [hub](https://github.com/qalvinahmad/hub) command line tool, version 0.2.0 or later:
+
+```sh
+dart install hub_flutter
+```
+
+1. Tick the phones that may be shown and controlled.
+2. **Open mirror** shows them in your browser, where you can click, scroll and type.
+3. Choose what the agent may do, click **Copy Claude Code command** and run it in Terminal. **Copy JSON for other apps** is for clients such as Claude Desktop and Cursor.
+
+Then ask, for example: "Open the camera on my phone, record a short video of the screen and copy my newest photo to the Mac." Files are saved in **Downloads/hub**.
+
+An agent only gets the app of your Flutter project unless you turn on every app or files. **Stop agents** blocks all of them at once. The ticks are the same approvals as `hub allow` and `hub revoke`.
+
 ## Logs: errors, warnings, crashes and routes
 
 Click **Logs** (⌘L) to open a live log viewer for any connected device (built on `adb logcat`):
@@ -101,6 +119,8 @@ Releases are built by GitHub Actions on a macOS runner. Every push to `main` pub
 
 The QR code contains `WIFI:T:ADB;S:<service-name>;P:<password>;;`. When the phone scans it, the phone advertises a `_adb-tls-pairing._tcp` service with that name over mDNS. Hub watches for it, using both Bonjour and `adb mdns services`. As soon as the service appears, Hub runs `adb pair <ip>:<port> <password>`. Then it looks for the phone's `_adb-tls-connect._tcp` service and runs `adb connect`.
 
+While it is open, Hub announces itself every two seconds on UDP port 8788 for hub for Android. The announcement holds the name of the Mac, never the pairing password.
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -112,4 +132,5 @@ The QR code contains `WIFI:T:ADB;S:<service-name>;P:<password>;;`. When the phon
 
 ## Related
 
-- [hub](https://github.com/qalvinahmad/hub): run Flutter apps on your phone by scanning a QR code.
+- [hub](https://github.com/qalvinahmad/hub): run Flutter apps on your phone by scanning a QR code, mirror phones and connect agents.
+- [hub for Android](https://github.com/qalvinahmad/hub-android): the phone app for both.

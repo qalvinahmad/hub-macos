@@ -9,6 +9,7 @@ struct ContentView: View {
         case qr = "QR Code"
         case code = "Pairing Code"
         case devices = "Devices"
+        case agents = "Agents"
         var id: Self { self }
     }
 
@@ -41,6 +42,7 @@ struct ContentView: View {
                 case .qr: QRPairView()
                 case .code: CodePairView()
                 case .devices: DevicesView()
+                case .agents: AgentsView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -284,6 +286,10 @@ struct DevicesView: View {
                 .padding(4)
             }
 
+            if let notice = model.notice {
+                Text(notice).font(.callout).foregroundStyle(.secondary)
+            }
+
             DisclosureGroup("adb log", isExpanded: $showLog) {
                 ScrollView {
                     Text(model.log.joined(separator: "\n"))
@@ -329,6 +335,13 @@ struct DeviceRow: View {
                 }
                 .buttonStyle(.borderless)
                 .help("Open logs for this device")
+                Button {
+                    Task { await model.allowCompanion(on: device) }
+                } label: {
+                    Image(systemName: "iphone")
+                }
+                .buttonStyle(.borderless)
+                .help("Let the hub app on this phone turn on Wireless debugging by itself")
             }
             Button {
                 model.copyToClipboard("flutter run -d \(device.serial)")

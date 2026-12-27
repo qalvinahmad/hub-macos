@@ -22,6 +22,8 @@ final class HubModel: ObservableObject {
     @Published private(set) var connectServices: [MDNSService] = []
     @Published private(set) var log: [String] = []
     @Published private(set) var isRefreshing = false
+    /// Result of the last action in the Devices tab.
+    @Published private(set) var notice: String?
 
     private static let adbPathKey = "customADBPath"
     var customADBPath: String {
@@ -29,6 +31,7 @@ final class HubModel: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: Self.adbPathKey) }
     }
 
+    private let beacon = Beacon()
     private var password = ""
     private var busy = false
     private var bonjourPairing: [MDNSService] = []
@@ -56,6 +59,7 @@ final class HubModel: ObservableObject {
         pairingBrowser.start()
         connectBrowser.start()
         startPolling()
+        beacon.start()
 
         Task { await locateADB() }
     }
@@ -230,6 +234,25 @@ final class HubModel: ObservableObject {
         appendLog("$ adb disconnect \(device.serial)")
         if let r = try? await adb.run(["disconnect", device.serial], timeout: 10) { appendLog(r.output) }
         await refreshDevices()
+    }
+
+    /// Lets the hub Android app flip the Wireless debugging switch. Undone by uninstalling the app.
+    func allowCompanion(on device: Device) async {
+        guard let adb else { return }
+        let package = "io.github.qalvinahmad.hub_companion"
+        let command = "pm grant \(package) android.permission.WRITE_SECURE_SETTINGS"
+        appendLog("$ adb shell \(command)")
+        guard let result = try? await adb.run(["-s", device.serial, "shell", command], timeout: 15) else { return }
+        appendLog(result.output)
+        if result.ok && !result.output.contains("Exception") {
+            notice = "The hub app on \(device.displayName) can now turn on Wireless debugging."
+        } else if result.output.contains("Unknown package") {
+            notice = "Install the hub app on \(device.displayName) first."
+        } else if result.output.contains("SecurityException") {
+            notice = "\(device.displayName) refused. Turn on \"USB debugging (Security settings)\" in Developer options."
+        } else {
+            notice = "Could not allow it on \(device.displayName). See the adb log."
+        }
     }
 
     func copyToClipboard(_ text: String) {
