@@ -63,13 +63,21 @@ struct AgentsView: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(online) { device in
-                    Toggle(isOn: Binding(
-                        get: { agents.isApproved(device) },
-                        set: { agents.setApproved($0, for: device) }
-                    )) {
-                        Text(device.displayName)
+                    HStack {
+                        Toggle(isOn: Binding(
+                            get: { agents.isApproved(device) },
+                            set: { agents.setApproved($0, for: device) }
+                        )) {
+                            Text(device.displayName)
+                        }
+                        .disabled(agents.hardwareIDs[device.serial] == nil)
+                        Spacer()
+                        if let adb = model.adb, agents.cli?.isSupported == true {
+                            Button("Mirror") { agents.openWindow(for: device, adb: adb) }
+                                .disabled(!agents.isApproved(device) || agents.mirror == .starting)
+                                .help("Show this phone in its own window")
+                        }
                     }
-                    .disabled(agents.hardwareIDs[device.serial] == nil)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -81,17 +89,16 @@ struct AgentsView: View {
         HStack {
             switch agents.mirror {
             case .off:
-                Button("Open mirror") { agents.openMirror(adb: adb) }
+                Button("Open all in browser") { agents.openBrowser(adb: adb) }
                     .disabled(!online.contains(where: { agents.isApproved($0) }))
             case .starting:
                 ProgressView().controlSize(.small)
                 Text("Starting the mirror…").foregroundStyle(.secondary)
             case .running:
-                Button("Show mirror") { agents.openMirror(adb: adb) }
+                Button("Open all in browser") { agents.openBrowser(adb: adb) }
                 Button("Close mirror") { agents.stopMirror() }
             }
             Spacer()
-            Text("Opens in your browser").font(.caption).foregroundStyle(.secondary)
         }
     }
 

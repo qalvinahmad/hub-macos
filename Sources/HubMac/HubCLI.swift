@@ -106,7 +106,7 @@ struct AccessStore {
     }
 }
 
-/// Runs `hub mirror`, which opens the screens in the browser.
+/// Runs `hub mirror`, which serves the screens on this Mac.
 final class MirrorProcess {
     private let process = Process()
     private let input = Pipe()
@@ -120,7 +120,7 @@ final class MirrorProcess {
     init(cli: HubCLI, adb: ADB) {
         process.executableURL = URL(fileURLWithPath: cli.path)
         // It quits when its input closes, so it never outlives Hub.
-        process.arguments = ["mirror", "--exit-with-stdin"]
+        process.arguments = ["mirror", "--no-open", "--exit-with-stdin"]
         process.environment = cli.environment(adb: adb)
         process.standardInput = input
         process.standardOutput = output

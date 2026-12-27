@@ -21,6 +21,11 @@ final class AgentModel: ObservableObject {
 
     private let store = AccessStore()
     private var process: MirrorProcess?
+    private var windows: [String: MirrorWindow] = [:]
+    /// Opened as soon as the mirror runs.
+    private var pending: [(URL) -> Void] = []
+    /// A browser page may still be open, so the mirror keeps running.
+    private var usedBrowser = false
 
     func locateCLI() async {
         cliChecked = false
@@ -66,19 +71,63 @@ final class AgentModel: ObservableObject {
 
     // MARK: Mirror
 
-    func openMirror(adb: ADB) {
-        if case .running(let url) = mirror {
-            NSWorkspace.shared.open(url)
+    /// Shows one phone in its own window.
+    func openWindow(for device: Device, adb: ADB) {
+        guard let id = hardwareIDs[device.serial] else { return }
+        if let window = windows[id] {
+            window.show()
             return
         }
-        guard mirror == .off, let cli, cli.isSupported else { return }
+        whenRunning(adb: adb) { [weak self] url in
+            guard let self, self.windows[id] == nil,
+                  var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
+            parts.queryItems = (parts.queryItems ?? []) + [URLQueryItem(name: "phone", value: id)]
+            guard let page = parts.url else { return }
+            let window = MirrorWindow(title: device.displayName, url: page)
+            window.onClose = { [weak self] in
+                guard let self else { return }
+                self.windows[id] = nil
+                if self.windows.isEmpty && !self.usedBrowser { self.stopMirror() }
+            }
+            self.windows[id] = window
+        }
+    }
+
+    /// Shows all approved phones in the browser.
+    func openBrowser(adb: ADB) {
+        whenRunning(adb: adb) { [weak self] url in
+            self?.usedBrowser = true
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    private func whenRunning(adb: ADB, _ action: @escaping (URL) -> Void) {
+        if case .running(let url) = mirror {
+            action(url)
+            return
+        }
+        if mirror == .starting {
+            pending.append(action)
+            return
+        }
+        guard let cli, cli.isSupported else { return }
+        pending = [action]
         let process = MirrorProcess(cli: cli, adb: adb)
-        process.onURL = { [weak self] url in self?.mirror = .running(url) }
+        process.onURL = { [weak self] url in
+            guard let self else { return }
+            self.mirror = .running(url)
+            let actions = self.pending
+            self.pending = []
+            for action in actions { action(url) }
+        }
         process.onExit = { [weak self] output in
             guard let self else { return }
             if self.mirror == .starting { self.error = output.isEmpty ? "The mirror did not start." : output }
             self.mirror = .off
             self.process = nil
+            self.pending = []
+            self.usedBrowser = false
+            for window in Array(self.windows.values) { window.close() }
         }
         do {
             error = nil
@@ -91,6 +140,7 @@ final class AgentModel: ObservableObject {
         }
     }
 
+    /// The windows close once the mirror has quit.
     func stopMirror() {
         process?.stop()
     }
