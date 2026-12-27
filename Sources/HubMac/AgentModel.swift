@@ -71,25 +71,27 @@ final class AgentModel: ObservableObject {
 
     // MARK: Mirror
 
-    /// Shows one phone in its own window.
-    func openWindow(for device: Device, adb: ADB) {
+    /// Shows one phone in its own window. A private window has a screen of its own:
+    /// the phone does not show what happens there and stays free to use.
+    func openWindow(for device: Device, adb: ADB, isPrivate: Bool = false) {
         guard let id = hardwareIDs[device.serial] else { return }
-        if let window = windows[id] {
+        let key = isPrivate ? "private " + id : id
+        if let window = windows[key] {
             window.show()
             return
         }
         whenRunning(adb: adb) { [weak self] url in
-            guard let self, self.windows[id] == nil,
+            guard let self, self.windows[key] == nil,
                   var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
-            parts.queryItems = (parts.queryItems ?? []) + [URLQueryItem(name: "phone", value: id)]
+            parts.queryItems = (parts.queryItems ?? []) + [URLQueryItem(name: isPrivate ? "private" : "phone", value: id)]
             guard let page = parts.url else { return }
-            let window = MirrorWindow(title: device.displayName, url: page)
+            let window = MirrorWindow(title: device.displayName + (isPrivate ? " (private)" : ""), url: page)
             window.onClose = { [weak self] in
                 guard let self else { return }
-                self.windows[id] = nil
+                self.windows[key] = nil
                 if self.windows.isEmpty && !self.usedBrowser { self.stopMirror() }
             }
-            self.windows[id] = window
+            self.windows[key] = window
         }
     }
 

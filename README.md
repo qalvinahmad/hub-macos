@@ -43,6 +43,9 @@ dart install hub_flutter
 
 1. Tick the phones that may be shown and controlled.
 2. Click **Mirror** next to a phone. It opens in its own window, shaped like the phone, where you can click, scroll and type. **Open all in browser** shows every phone side by side. The window needs macOS 13.3 or later.
+   - Drop an `.apk` on the window to install it. Photos, videos and other files are copied to the phone's Download folder.
+   - **Private** opens a second screen that only the Mac shows. Pick an app there, or let an agent work in it, while the phone stays free to use (Android 10 or later).
+   - Choose the frame rate at the bottom right. **Auto** follows what the phone, the Wi-Fi and the Mac can handle.
 3. Choose what the agent may do, click **Copy Claude Code command** and run it in Terminal. **Copy JSON for other apps** is for clients such as Claude Desktop and Cursor.
 
 Then ask, for example: "Open the camera on my phone, record a short video of the screen and copy my newest photo to the Mac." Files are saved in **Downloads/hub**.

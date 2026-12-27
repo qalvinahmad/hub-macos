@@ -76,6 +76,9 @@ struct AgentsView: View {
                             Button("Mirror") { agents.openWindow(for: device, adb: adb) }
                                 .disabled(!agents.isApproved(device) || agents.mirror == .starting)
                                 .help("Show this phone in its own window")
+                            Button("Private") { agents.openWindow(for: device, adb: adb, isPrivate: true) }
+                                .disabled(!agents.isApproved(device) || agents.mirror == .starting)
+                                .help("Use apps in a window while the phone's own screen stays free (Android 10 or later)")
                         }
                     }
                 }
