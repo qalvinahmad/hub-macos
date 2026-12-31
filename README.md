@@ -122,3 +122,7 @@ Swift · SwiftUI · AppKit · Bonjour (mDNS) · adb · Core Image · GitHub Acti
 ## Related
 
 - [hub](https://github.com/qalvinahmad/hub): run Flutter apps on your phone by scanning a QR code.
+
+## License
+
+[MIT](LICENSE)
