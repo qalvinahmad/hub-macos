@@ -110,6 +110,15 @@ The QR code contains `WIFI:T:ADB;S:<service-name>;P:<password>;;`. When the phon
 | "adb wasn't found" | Install platform-tools (see above) or click **Choose adb…**. |
 | Paired but not connected | Keep the Wireless debugging screen open and use **Connect** in the Devices tab with the IP:port shown on the phone. |
 
+## Tech stack
+
+Swift · SwiftUI · AppKit · Bonjour (mDNS) · adb · Core Image · GitHub Actions
+
+## Documentation
+
+- [Documentation](docs/README.md): features, platforms and how to try it
+- [Changelog](CHANGELOG.md): what changed and when
+
 ## Related
 
 - [hub](https://github.com/qalvinahmad/hub): run Flutter apps on your phone by scanning a QR code.
